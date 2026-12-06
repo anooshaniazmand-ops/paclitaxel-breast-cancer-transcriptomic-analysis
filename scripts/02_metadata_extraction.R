@@ -43,6 +43,9 @@ suppressPackageStartupMessages({
   library(tibble)
 })
 
+
+
+
 # Run from the repository root (the folder containing README.md).
 project_root <- normalizePath(".", winslash = "/", mustWork = TRUE)
 
@@ -63,30 +66,68 @@ geo_accessions <- c(
 
 # ------------------ 2. Retrieve GEO metadata --------------------
 
-get_geo_esets <- function(accession) {
-  message("Downloading GEO Series Matrix: ", accession)
 
-  geo_object <- GEOquery::getGEO(
-    GEO = accession,
-    GSEMatrix = TRUE,
-    getGPL = FALSE
-  )
+# ------------------ 2. Retrieve GEO metadata --------------------
+
+get_geo_esets <- function(accession) {
+
+  if (accession == "GSE116446") {
+
+    # Use the previously downloaded local Series Matrix file
+    local_file <- file.path(
+      metadata_dir,
+      "GSE116446_series_matrix.txt.gz"
+    )
+
+    if (!file.exists(local_file)) {
+      stop("Local GSE116446 Series Matrix file was not found.")
+    }
+
+    message("Reading local GEO Series Matrix: GSE116446")
+
+    geo_object <- GEOquery::getGEO(
+      filename = local_file,
+      GSEMatrix = TRUE,
+      getGPL = FALSE
+    )
+
+  } else {
+
+    message("Downloading GEO Series Matrix: ", accession)
+
+    geo_object <- GEOquery::getGEO(
+      GEO = accession,
+      GSEMatrix = TRUE,
+      getGPL = FALSE
+    )
+  }
 
   if (inherits(geo_object, "ExpressionSet")) {
+
     eset_list <- list(geo_object)
+
   } else if (is.list(geo_object) && length(geo_object) > 0) {
+
     eset_list <- geo_object
+
   } else {
+
     stop("Unexpected getGEO() output for ", accession)
   }
 
-  # Give each ExpressionSet a stable platform label.
+  # Give each ExpressionSet a stable platform label
   if (is.null(names(eset_list)) || any(names(eset_list) == "")) {
-    names(eset_list) <- paste0(accession, "_platform_", seq_along(eset_list))
+
+    names(eset_list) <- paste0(
+      accession,
+      "_platform_",
+      seq_along(eset_list)
+    )
   }
 
-  eset_list
+  return(eset_list)
 }
+
 
 all_esets <- setNames(
   lapply(geo_accessions, get_geo_esets),
@@ -118,8 +159,35 @@ for (accession in names(all_esets)) {
       names(eset_list)[i]
     }
 
-    pheno <- as.data.frame(Biobase::pData(eset))
-    pheno <- tibble::rownames_to_column(pheno, var = "geo_accession")
+    
+    pheno <- as.data.frame(
+      Biobase::pData(eset),
+      check.names = FALSE
+    )
+    
+    # Resolve duplicated column names before processing
+    original_names <- colnames(pheno)
+    
+    colnames(pheno) <- make.unique(
+      original_names,
+      sep = "_duplicate_"
+    )
+    
+    # Preserve GEO sample accession
+    if ("geo_accession" %in% colnames(pheno)) {
+      
+      pheno$geo_accession <- as.character(
+        pheno$geo_accession
+      )
+      
+    } else {
+      
+      pheno <- tibble::rownames_to_column(
+        pheno,
+        var = "geo_accession"
+      )
+      
+    }
 
     pheno$dataset <- accession
     pheno$platform <- platform_label
@@ -412,3 +480,332 @@ message(" - One *_phenoData.csv file per accession/platform")
 stopifnot(file.exists(file.path(metadata_dir, "GEO_sample_metadata.csv")))
 stopifnot(file.exists(file.path(metadata_dir, "sample_selection_log.csv")))
 stopifnot(file.exists(file.path(metadata_dir, "GEO_dataset_manifest.csv")))
+
+
+
+# Define required GEO platforms
+platform_ids <- c("GPL1998", "GPL571", "GPL96")
+
+# Create a list to store platform annotation tables
+platform_annotations <- list()
+
+for (platform_id in platform_ids) {
+  
+  cat("\nRetrieving annotation for:", platform_id, "\n")
+  
+  # Download platform information
+  gpl_object <- GEOquery::getGEO(platform_id)
+  
+  # Extract annotation table
+  gpl_table <- GEOquery::Table(gpl_object)
+  
+  # Store the table
+  platform_annotations[[platform_id]] <- gpl_table
+  
+  cat("Dimensions:", dim(gpl_table), "\n")
+  cat("Columns:\n")
+  print(colnames(gpl_table))
+  
+  cat("\nFirst 3 rows:\n")
+  print(head(gpl_table, 3))
+}
+
+names(platform_annotations)
+
+
+
+# GSE116446: expression probes vs GPL571 annotation IDs
+
+expr_ids_116446 <- rownames(expr116446)
+
+annot_ids_571 <- as.character(
+  platform_annotations[["GPL571"]]$ID
+)
+
+cat("\nGSE116446 vs GPL571\n")
+
+cat("Number of expression probes:",
+    length(expr_ids_116446), "\n")
+
+cat("Number of annotation IDs:",
+    length(annot_ids_571), "\n")
+
+cat("Matched probes:",
+    sum(expr_ids_116446 %in% annot_ids_571), "\n")
+
+cat("Unmatched expression probes:",
+    sum(!expr_ids_116446 %in% annot_ids_571), "\n")
+
+cat("Duplicated annotation IDs:",
+    sum(duplicated(annot_ids_571)), "\n")
+
+cat("\nExamples of unmatched probes:\n")
+
+print(
+  head(
+    setdiff(expr_ids_116446, annot_ids_571),
+    20
+  )
+)
+
+
+# GSE4298: expression probes vs GPL1998 annotation IDs
+
+expr_ids_4298 <- as.character(
+  Biobase::featureNames(eset4298)
+)
+
+annot_ids_1998 <- as.character(
+  platform_annotations[["GPL1998"]]$ID
+)
+
+cat("\nGSE4298 vs GPL1998\n")
+
+cat("Number of expression probes:",
+    length(expr_ids_4298), "\n")
+
+cat("Number of annotation IDs:",
+    length(annot_ids_1998), "\n")
+
+cat("Matched probes:",
+    sum(expr_ids_4298 %in% annot_ids_1998), "\n")
+
+cat("Unmatched expression probes:",
+    sum(!expr_ids_4298 %in% annot_ids_1998), "\n")
+
+cat("Duplicated annotation IDs:",
+    sum(duplicated(annot_ids_1998)), "\n")
+
+cat("\nExamples of unmatched probes:\n")
+
+print(
+  head(
+    setdiff(expr_ids_4298, annot_ids_1998),
+    20
+  )
+)
+
+
+
+cat("\nFirst 15 expression IDs:\n")
+print(head(expr_ids_4298, 15))
+
+cat("\nFirst 15 annotation IDs:\n")
+print(head(annot_ids_1998, 15))
+
+cat("\nLast 15 expression IDs:\n")
+print(tail(expr_ids_4298, 15))
+
+cat("\nLast 15 annotation IDs:\n")
+print(tail(annot_ids_1998, 15))
+
+
+
+# Create annotation directory
+dir.create(
+  "data/annotation",
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+# Standardize platform annotation tables
+prepare_annotation <- function(
+    annotation_table,
+    platform_id,
+    symbol_column,
+    entrez_column = NULL,
+    title_column = NULL
+) {
+  
+  annotation_table <- as.data.frame(
+    annotation_table,
+    stringsAsFactors = FALSE
+  )
+  
+  # Standardized probe ID
+  annotation_table$probe_id <- as.character(
+    annotation_table$ID
+  )
+  
+  # Standardized gene symbol
+  annotation_table$gene_symbol_raw <- as.character(
+    annotation_table[[symbol_column]]
+  )
+  
+  # Standardized Entrez ID
+  if (!is.null(entrez_column) &&
+      entrez_column %in% colnames(annotation_table)) {
+    
+    annotation_table$entrez_gene_id <- as.character(
+      annotation_table[[entrez_column]]
+    )
+    
+  } else {
+    
+    annotation_table$entrez_gene_id <- NA_character_
+  }
+  
+  # Standardized gene title
+  if (!is.null(title_column) &&
+      title_column %in% colnames(annotation_table)) {
+    
+    annotation_table$gene_title <- as.character(
+      annotation_table[[title_column]]
+    )
+    
+  } else {
+    
+    annotation_table$gene_title <- NA_character_
+  }
+  
+  # Add platform information
+  annotation_table$platform_id <- platform_id
+  
+  # Preserve original columns and standardized columns
+  annotation_table
+}
+
+
+# GPL1998
+annotation_1998 <- prepare_annotation(
+  annotation_table = platform_annotations[["GPL1998"]],
+  platform_id = "GPL1998",
+  symbol_column = "GENE NAME",
+  title_column = "DESCRIPTION"
+)
+
+# GPL571
+annotation_571 <- prepare_annotation(
+  annotation_table = platform_annotations[["GPL571"]],
+  platform_id = "GPL571",
+  symbol_column = "Gene Symbol",
+  entrez_column = "ENTREZ_GENE_ID",
+  title_column = "Gene Title"
+)
+
+# GPL96
+annotation_96 <- prepare_annotation(
+  annotation_table = platform_annotations[["GPL96"]],
+  platform_id = "GPL96",
+  symbol_column = "Gene Symbol",
+  entrez_column = "ENTREZ_GENE_ID",
+  title_column = "Gene Title"
+)
+
+
+cat("\nGPL1998 annotation:\n")
+print(dim(annotation_1998))
+print(head(
+  annotation_1998[
+    ,
+    c(
+      "probe_id",
+      "gene_symbol_raw",
+      "gene_title",
+      "platform_id"
+    )
+  ],
+  10
+))
+
+cat("\nGPL571 annotation:\n")
+print(dim(annotation_571))
+print(head(
+  annotation_571[
+    ,
+    c(
+      "probe_id",
+      "gene_symbol_raw",
+      "entrez_gene_id",
+      "gene_title",
+      "platform_id"
+    )
+  ],
+  10
+))
+
+cat("\nGPL96 annotation:\n")
+print(dim(annotation_96))
+print(head(
+  annotation_96[
+    ,
+    c(
+      "probe_id",
+      "gene_symbol_raw",
+      "entrez_gene_id",
+      "gene_title",
+      "platform_id"
+    )
+  ],
+  10
+))
+
+
+# Function for annotation quality assessment
+annotation_qc <- function(annotation_table) {
+  
+  symbols <- trimws(
+    as.character(annotation_table$gene_symbol_raw)
+  )
+  
+  missing_symbols <- is.na(symbols) | symbols == ""
+  
+  multiple_symbols <- !missing_symbols &
+    grepl("///", symbols, fixed = TRUE)
+  
+  data.frame(
+    platform = unique(annotation_table$platform_id),
+    total_probes = nrow(annotation_table),
+    unique_probe_IDs = length(unique(annotation_table$probe_id)),
+    missing_gene_symbols = sum(missing_symbols),
+    multiple_gene_symbols = sum(multiple_symbols),
+    annotated_probes = sum(!missing_symbols),
+    stringsAsFactors = FALSE
+  )
+}
+
+# Combine QC results
+annotation_qc_summary <- rbind(
+  annotation_qc(annotation_1998),
+  annotation_qc(annotation_571),
+  annotation_qc(annotation_96)
+)
+
+print(annotation_qc_summary)
+
+
+write.csv(
+  annotation_1998,
+  "data/annotation/GPL1998_annotation.csv",
+  row.names = FALSE,
+  na = ""
+)
+
+write.csv(
+  annotation_571,
+  "data/annotation/GPL571_annotation.csv",
+  row.names = FALSE,
+  na = ""
+)
+
+write.csv(
+  annotation_96,
+  "data/annotation/GPL96_annotation.csv",
+  row.names = FALSE,
+  na = ""
+)
+
+write.csv(
+  annotation_qc_summary,
+  "data/annotation/annotation_QC_summary.csv",
+  row.names = FALSE
+)
+
+cat("\nAnnotation files saved successfully.\n")
+
+
+list.files(
+  "data/annotation",
+  full.names = TRUE
+)
+

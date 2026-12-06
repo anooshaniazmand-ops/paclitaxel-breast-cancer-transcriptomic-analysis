@@ -1,0 +1,4 @@
+"platform","total_probes","unique_probe_IDs","missing_gene_symbols","multiple_gene_symbols","annotated_probes"
+"GPL1998",13056,13056,2303,0,10753
+"GPL571",22277,22277,1052,1405,21225
+"GPL96",22283,22283,1058,1405,21225

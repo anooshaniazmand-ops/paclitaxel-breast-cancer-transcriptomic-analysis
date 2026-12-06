@@ -1,0 +1,6 @@
+accession,role,decision,notes
+GSE4298,MCF7 PTX time-course,include_cautiously,"2 controls, 2 PTX 8h, 2 PTX 48h; low n per group."
+GSE116446,MCF7 PTX dose/time experiment,exploratory_only,9 MCF7 samples; one sample per dose/time condition; no biological replication.
+GSE5258,MCF7 PTX-related sample plus controls,descriptive_only,Historical selection includes GSM119039; confirm time-matched control before comparison.
+GSE131480,Cold atmospheric plasma study,exclude_from_PTX,Not a paclitaxel exposure dataset.
+GSE131479,Accession in historical script,audit_only,Appears where GSE116446 was expected; verify before any analytical use.

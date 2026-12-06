@@ -1,0 +1,4 @@
+"comparison","total_probes","FDR_below_0.05","FDR_below_0.05_and_abs_logFC_ge_1","upregulated_FDR","downregulated_FDR"
+"PTX_8h_vs_Control",6034,3,3,1,2
+"PTX_48h_vs_Control",6001,644,644,319,325
+"PTX_48h_vs_PTX_8h",8916,0,0,0,0
