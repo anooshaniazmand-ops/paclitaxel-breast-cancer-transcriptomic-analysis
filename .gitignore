@@ -40,9 +40,6 @@ vignettes/*.pdf
 .Renviron
 .env
 
-# pkgdown site
-docs/
-
 # translation temp files
 po/*~
 
@@ -53,3 +50,24 @@ rsconnect/
 src/*.o
 src/*.so
 src/*.dll
+
+
+# GEO raw data
+data/raw/
+
+# Compressed GEO series matrix files
+data/metadata/*.txt.gz
+
+# Raw microarray files
+*.CEL
+*.CEL.gz
+
+# Temporary R files
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+
+# Temporary output files
+*.tmp
+*.log
