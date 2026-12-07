@@ -48,7 +48,7 @@ figure_counts <- bind_rows(lapply(
   function(path) {
     x <- read_csv(path, show_col_types = FALSE)
     data.frame(
-      comparison = if (grepl("8h", basename(path))) "8h" else "48h",
+      comparison = if (grepl("_8h_", basename(path))) "8h" else "48h",
       total_probes_plotted = nrow(x),
       nominal_up = sum(x$P.Value < 0.05 & x$logFC >= 1, na.rm = TRUE),
       nominal_down = sum(x$P.Value < 0.05 & x$logFC <= -1, na.rm = TRUE),
