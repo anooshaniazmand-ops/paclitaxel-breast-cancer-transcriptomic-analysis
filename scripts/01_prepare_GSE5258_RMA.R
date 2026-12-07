@@ -43,8 +43,8 @@ for (id in gsm) {
 # The selected pair is processed together with RMA. Because this is a single
 # pair, the resulting fold changes are descriptive only.
 ab <- affy::ReadAffy(filenames = unname(cel_files), verbose = TRUE)
-if (length(affy::sampleNames(ab)) != 2L) stop("Expected exactly two CEL arrays.")
-affy::sampleNames(ab) <- gsm
+if (length(Biobase::sampleNames(ab)) != 2L) stop("Expected exactly two CEL arrays.")
+Biobase::sampleNames(ab) <- gsm
 eset <- affy::rma(ab)
 mat <- Biobase::exprs(eset)
 if (!all(gsm %in% colnames(mat))) stop("RMA matrix does not contain both requested GSMs.")
