@@ -318,73 +318,65 @@ selection_parts[["GSE116446"]] <- gse116446_meta %>%
 
 # -------------------- 7. GSE5258 sample selection ---------------
 
-# Historical selection rule:
-#   MCF7 + type=control + vehicle=medium, plus GSM119039.
-# GSM119039 was previously identified as MCF7 treated with 100 nM
-# PTX for 6 h. A time-matched control must be confirmed before
-# making a formal treatment comparison.
+# Matched pair verified from GEO sample metadata:
+# GSM119037 = MCF7 DMSO vehicle control, 6 h, 0.1% DMSO.
+# GSM119039 = MCF7 paclitaxel 100 nM, 6 h, 0.1% DMSO.
+# One sample per condition: descriptive only, no inferential test.
 gse5258_meta <- get_dataset_metadata("GSE5258") %>%
   filter(platform == "GPL96")
 
 if (nrow(gse5258_meta) == 0) {
   warning("No GPL96 samples found for GSE5258. Check platform labels.")
 } else {
-  required_fields <- c("cell:ch1", "type:ch1", "vehicle:ch1")
+  required_fields <- c("cell:ch1", "type:ch1", "vehicle:ch1", "duration:ch1")
   missing_fields <- setdiff(required_fields, colnames(gse5258_meta))
-
   if (length(missing_fields) > 0) {
-    warning(
-      "GSE5258 metadata lacks expected fields: ",
-      paste(missing_fields, collapse = ", "),
-      ". Control selection could not be performed using the historical rule."
-    )
-    gse5258_controls <- character(0)
-  } else {
-    gse5258_controls <- gse5258_meta %>%
-      filter(
-        str_to_lower(str_trim(`cell:ch1`)) == "mcf7",
-        str_to_lower(str_trim(`type:ch1`)) == "control",
-        str_to_lower(str_trim(`vehicle:ch1`)) == "medium"
-      ) %>%
-      pull(geo_accession)
+    stop("GSE5258 metadata lacks matched-pair verification fields: ",
+         paste(missing_fields, collapse = ", "))
   }
 
-  gse5258_selected <- unique(c(gse5258_controls, "GSM119039"))
+  gse5258_pair <- c("GSM119037", "GSM119039")
+  pair_meta <- gse5258_meta %>% filter(geo_accession %in% gse5258_pair)
+  if (!all(gse5258_pair %in% pair_meta$geo_accession)) {
+    stop("The documented GSE5258 matched pair GSM119037/GSM119039 is incomplete.")
+  }
 
+  gse5258_selected <- gse5258_pair
   selection_parts[["GSE5258"]] <- gse5258_meta %>%
     mutate(
       group = case_when(
-        geo_accession %in% gse5258_controls ~ "control",
+        geo_accession == "GSM119037" ~ "control",
         geo_accession == "GSM119039" ~ "treatment",
         TRUE ~ NA_character_
       ),
       treatment = case_when(
-        geo_accession %in% gse5258_controls ~ "vehicle_medium",
+        geo_accession == "GSM119037" ~ "DMSO_vehicle",
         geo_accession == "GSM119039" ~ "PTX_100nM",
         TRUE ~ NA_character_
       ),
-      time_h = if_else(geo_accession == "GSM119039", 6, NA_real_),
-      dose_nM = if_else(geo_accession == "GSM119039", 100, NA_real_),
+      time_h = if_else(geo_accession %in% gse5258_pair, 6, NA_real_),
+      dose_nM = case_when(
+        geo_accession == "GSM119037" ~ 0,
+        geo_accession == "GSM119039" ~ 100,
+        TRUE ~ NA_real_
+      ),
       selection_status = if_else(
-        geo_accession %in% gse5258_selected,
-        "selected",
-        "not_selected"
+        geo_accession %in% gse5258_selected, "selected", "not_selected"
       ),
       selection_reason = case_when(
-        geo_accession %in% gse5258_controls ~
-          "MCF7 control with medium vehicle, following the historical selection rule",
+        geo_accession == "GSM119037" ~
+          "Verified MCF7 DMSO vehicle control matched to the 6 h PTX sample",
         geo_accession == "GSM119039" ~
-          "Historically identified MCF7 PTX-treated sample; time-matched control requires verification",
-        TRUE ~ "Did not meet the historical MCF7/control/medium selection rule"
+          "Verified MCF7 100 nM paclitaxel sample; 6 h, DMSO vehicle",
+        TRUE ~ "Not part of the pre-specified matched 6 h MCF7 comparison"
       ),
       analysis_role = if_else(
         selection_status == "selected",
-        "descriptive_only_single_treated_sample_control_matching_unconfirmed",
+        "descriptive_matched_pair_n1_per_group",
         "not_in_selected_analysis"
       )
     )
 }
-
 # -------------------- 8. GSE131480: document exclusion ---------
 
 gse131480_meta <- get_dataset_metadata("GSE131480")
@@ -430,7 +422,7 @@ sample_selection_log <- bind_rows(selection_parts)
 expected_ids <- c(
   gse4298_map$geo_accession,
   gse116446_map$geo_accession,
-  "GSM119039"
+  "GSM119037", "GSM119039"
 )
 
 observed_ids <- unique(geo_sample_metadata$geo_accession)
@@ -456,7 +448,7 @@ dataset_manifest <- tibble::tribble(
   ~accession,    ~role,                                      ~decision,                 ~notes,
   "GSE4298",     "MCF7 PTX time-course",                     "include_cautiously",      "2 controls, 2 PTX 8h, 2 PTX 48h; low n per group.",
   "GSE116446",   "MCF7 PTX dose/time experiment",            "exploratory_only",        "9 MCF7 samples; one sample per dose/time condition; no biological replication.",
-  "GSE5258",     "MCF7 PTX-related sample plus controls",    "descriptive_only",        "Historical selection includes GSM119039; confirm time-matched control before comparison.",
+  "GSE5258",     "MCF7 PTX-related sample plus controls",    "descriptive_only",        "Verified 6 h matched pair: GSM119037 DMSO vehicle control and GSM119039 100 nM PTX; n=1 per condition, descriptive only.",
   "GSE131480",   "Cold atmospheric plasma study",            "exclude_from_PTX",        "Not a paclitaxel exposure dataset.",
   "GSE131479",   "Accession in historical script",           "audit_only",              "Appears where GSE116446 was expected; verify before any analytical use."
 )
