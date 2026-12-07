@@ -66,9 +66,6 @@ geo_accessions <- c(
 
 # ------------------ 2. Retrieve GEO metadata --------------------
 
-
-# ------------------ 2. Retrieve GEO metadata --------------------
-
 get_geo_esets <- function(accession) {
 
   # GEOquery downloads and caches Series Matrix files under data/raw/GEO.

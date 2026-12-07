@@ -32,3 +32,11 @@ No edgeR filterByExpr, TMM normalization, voom, sequential quantile normalizatio
 
 ## Reproducibility
 Scripts and documented outputs are committed on revised-analysis-reorganization. Existing result tables were independently checked for probe counts, nominal-P and FDR selections, unique gene-symbol counts, overlap, and directional concordance. Clean-session execution in an R/Bioconductor environment remains necessary before claiming full execution validation. Retain the GEO input snapshots and package versions used for the manuscript revision.
+
+## Final figures
+
+![GSE4298 limma volcano plots](figures/differential_expression/GSE4298_limma_volcano_8h_48h.svg)
+
+![GSE4298 threshold sensitivity](figures/differential_expression/GSE4298_threshold_sensitivity.svg)
+
+Current audit and validation status: docs/repository_audit_2026-12-07.md. The 2026-12-06 audit is retained only as a historical snapshot.
