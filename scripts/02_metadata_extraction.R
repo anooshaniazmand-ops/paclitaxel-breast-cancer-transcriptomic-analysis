@@ -71,11 +71,11 @@ geo_accessions <- c(
 
 get_geo_esets <- function(accession) {
 
-  if (accession == "GSE116446") {
-
-  # GEOquery downloads/caches the Series Matrix in the project data directory.
+  # GEOquery downloads and caches Series Matrix files under data/raw/GEO.
+  # This makes a fresh checkout independent of an untracked local .gz file.
   raw_geo_dir <- file.path(project_root, "data", "raw", "GEO")
   dir.create(raw_geo_dir, recursive = TRUE, showWarnings = FALSE)
+
   message("Retrieving GEO Series Matrix: ", accession)
 
   geo_object <- GEOquery::getGEO(
@@ -85,51 +85,22 @@ get_geo_esets <- function(accession) {
     destdir = raw_geo_dir
   )
 
-    message("Reading local GEO Series Matrix: GSE116446")
-
-    geo_object <- GEOquery::getGEO(
-      filename = local_file,
-      GSEMatrix = TRUE,
-      getGPL = FALSE
-    )
-
-  } else {
-
-    message("Downloading GEO Series Matrix: ", accession)
-
-    geo_object <- GEOquery::getGEO(
-      GEO = accession,
-      GSEMatrix = TRUE,
-      getGPL = FALSE
-    )
-  }
-
   if (inherits(geo_object, "ExpressionSet")) {
-
     eset_list <- list(geo_object)
-
   } else if (is.list(geo_object) && length(geo_object) > 0) {
-
     eset_list <- geo_object
-
   } else {
-
     stop("Unexpected getGEO() output for ", accession)
   }
 
-  # Give each ExpressionSet a stable platform label
   if (is.null(names(eset_list)) || any(names(eset_list) == "")) {
-
     names(eset_list) <- paste0(
-      accession,
-      "_platform_",
-      seq_along(eset_list)
+      accession, "_platform_", seq_along(eset_list)
     )
   }
 
   return(eset_list)
 }
-
 
 all_esets <- setNames(
   lapply(geo_accessions, get_geo_esets),
@@ -265,6 +236,9 @@ gse4298_map <- tibble::tribble(
 )
 
 gse4298_meta <- get_dataset_metadata("GSE4298")
+if (!all(gse4298_map$geo_accession %in% gse4298_meta$geo_accession)) {
+  stop("One or more pre-specified GSE4298 GSM identifiers are missing from GEO metadata.")
+}
 
 selection_parts[["GSE4298"]] <- gse4298_meta %>%
   left_join(gse4298_map, by = "geo_accession") %>%
@@ -301,6 +275,9 @@ gse116446_map <- tibble::tribble(
 )
 
 gse116446_meta <- get_dataset_metadata("GSE116446")
+if (!all(gse116446_map$geo_accession %in% gse116446_meta$geo_accession)) {
+  stop("One or more pre-specified MCF7 GSE116446 GSM identifiers are missing from GEO metadata.")
+}
 
 selection_parts[["GSE116446"]] <- gse116446_meta %>%
   left_join(gse116446_map, by = "geo_accession") %>%

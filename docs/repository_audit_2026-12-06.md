@@ -1,3 +1,5 @@
+> **Historical snapshot:** This audit records the repository state on 2026-12-06 before implementation of the revised limma and sensitivity-analysis workflow. Its “planned actions” describe the state at that date and are superseded by [the 2026-12-07 audit](repository_audit_2026-12-07.md). For the current workflow and validation status, use the newer audit and README.
+
 # Revised repository audit and implementation status
 
 Branch: revised-analysis-reorganization  
