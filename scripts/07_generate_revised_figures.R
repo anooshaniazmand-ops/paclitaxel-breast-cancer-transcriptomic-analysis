@@ -41,6 +41,26 @@ make_panel <- function(path, label) {
 }
 p8 <- make_panel(f8, "A. Paclitaxel 8 h vs control")
 p48 <- make_panel(f48, "B. Paclitaxel 48 h vs control")
+
+# Save the exact denominators and point classifications used in Figure 8.
+figure_counts <- bind_rows(lapply(
+  list("8h" = f8, "48h" = f48),
+  function(path) {
+    x <- read_csv(path, show_col_types = FALSE)
+    data.frame(
+      comparison = if (grepl("8h", basename(path))) "8h" else "48h",
+      total_probes_plotted = nrow(x),
+      nominal_up = sum(x$P.Value < 0.05 & x$logFC >= 1, na.rm = TRUE),
+      nominal_down = sum(x$P.Value < 0.05 & x$logFC <= -1, na.rm = TRUE),
+      nominal_total = sum(x$P.Value < 0.05 & abs(x$logFC) >= 1, na.rm = TRUE),
+      FDR_up = sum(x$adj.P.Val < 0.05 & x$logFC >= 1, na.rm = TRUE),
+      FDR_down = sum(x$adj.P.Val < 0.05 & x$logFC <= -1, na.rm = TRUE),
+      FDR_total = sum(x$adj.P.Val < 0.05 & abs(x$logFC) >= 1, na.rm = TRUE)
+    )
+  }
+))
+write_csv(figure_counts, file.path(in_dir, "GSE4298_Figure8_volcano_counts.csv"))
+
 fig <- (p8 | p48) +
   plot_annotation(
     title = "GSE4298 differential expression analysis",
