@@ -27,7 +27,7 @@ jobs:
         run: |
           install.packages(c(
             "dplyr", "readr", "stringr", "tibble",
-            "ggplot2", "patchwork"
+            "ggplot2", "patchwork", "svglite"
           ))
         shell: Rscript {0}
 
@@ -37,11 +37,14 @@ jobs:
             install.packages("BiocManager")
           }
           BiocManager::install(
-            c("GEOquery", "Biobase", "limma"),
+            c("GEOquery", "Biobase", "limma", "affy"),
             ask = FALSE,
             update = FALSE
           )
         shell: Rscript {0}
+
+      - name: Reprocess matched GSE5258 CEL files with RMA
+        run: Rscript -e 'source("scripts/01_prepare_GSE5258_RMA.R")'
 
       - name: Extract GEO metadata and verify sample selection
         run: Rscript -e 'source("scripts/02_metadata_extraction.R")'
