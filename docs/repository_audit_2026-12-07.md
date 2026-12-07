@@ -6,6 +6,7 @@ Audit date: 2026-12-07
 
 ## Implemented workflow
 
+- scripts/01_prepare_GSE5258_RMA.R: downloads the verified GSM119037/GSM119039 CEL files and reprocesses the selected pair jointly with RMA; output is descriptive only.
 - scripts/02_metadata_extraction.R: clean GEO sample-metadata retrieval and sample-selection log; obsolete appended legacy code and undefined objects removed.
 - scripts/03_probe_annotation.R: platform annotation retrieval and standardization.
 - scripts/04_limma_GSE4298.R: within-study limma model for GSE4298, QC, probe annotation, nominal/FDR summaries, and probe-level result tables.
@@ -33,4 +34,4 @@ The GSE4298 pairwise QC reports Pearson correlation approximately 0.041 between 
 
 ## Execution-validation status
 
-The analysis scripts and GitHub Actions workflow are implemented. The workflow runs the scripts in sequence and uploads regenerated outputs, figures, QC files, and R session information as an artifact. Execution validation remains pending until the GitHub Actions run completes successfully and the generated numerical outputs and Figure 8 have been inspected. Do not describe the workflow as fully execution-validated before that check.
+The ordered workflow is implemented, including the new reproducible GSE5258 CEL-to-RMA step and the required `svglite` dependency for SVG output. The first two GitHub Actions attempts (run numbers 1 and 2, 2026-12-07) reached the GSE4298 limma script but stopped when `ggsave()` attempted to write SVG without `svglite`. The workflow dependency list has now been amended to install `svglite`; a subsequent successful run is still required. After it completes, inspect the regenerated limma tables, sensitivity outputs, descriptive fold-change files, Figure 8, and QC flags before describing the pipeline as execution-validated. The GSE4298 low control correlation (r approximately 0.041) remains a scientific limitation regardless of workflow success.
