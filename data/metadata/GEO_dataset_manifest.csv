@@ -1,6 +1,6 @@
 accession,role,decision,notes
-GSE4298,MCF7 PTX time-course,include_cautiously,"2 controls, 2 PTX 8h, 2 PTX 48h; low n; control replicate correlation requires investigation."
-GSE116446,MCF7 PTX dose/time experiment,exploratory_only,"9 MCF7 samples; one sample per dose/time condition; time-matched fold changes only."
-GSE5258,MCF7 PTX 6h matched pair,descriptive_only,"GSM119037 DMSO vehicle control vs GSM119039 100 nM PTX, both 6h; n=1 per condition."
+GSE4298,MCF7 PTX time-course,primary_within_study_limma,"GPL1998; 2 controls, 2 PTX 8h, 2 PTX 48h; low n; control replicate Pearson r approximately 0.041."
+GSE116446,MCF7 PTX dose/time experiment,exploratory_descriptive_only,"GPL571 MCF7 subset has 3 time-matched 0 nM controls and 6 PTX samples; one sample per dose/time condition; no inferential P-values or FDR."
+GSE5258,MCF7 matched 6h PTX pair,descriptive_matched_pair_only,"GSM119037 is 6h DMSO vehicle control and GSM119039 is 100nM PTX in DMSO; n=1 per group."
 GSE131480,Cold atmospheric plasma study,exclude_from_PTX,"Not a paclitaxel exposure dataset."
-GSE131479,Accession in historical script,audit_only,"Appears where GSE116446 was expected; not used in analysis."
+GSE131479,Accession in historical script,audit_only,"Not used in the revised breast-cancer PTX analysis."

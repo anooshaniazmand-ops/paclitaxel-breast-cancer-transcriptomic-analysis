@@ -1,40 +1,34 @@
 # Paclitaxel-related breast cancer transcriptomic analysis
 
-This repository contains a dataset-specific reanalysis of public GEO microarray data related to paclitaxel exposure in MCF7 breast cancer cells. The revised branch preserves the historical main branch and separates inferential analysis from descriptive comparisons.
+Revised, dataset-aware GEO microarray analysis. Inferential and descriptive analyses are separated; incompatible studies and platforms are not pooled.
 
-## Dataset roles
+## Primary inferential analysis
+GSE4298 (MCF7, GPL1998): two controls, two PTX 8 h samples, and two PTX 48 h samples. GEO provides processed GenePix log2 ratios, analyzed as supplied using limma without a second normalization step. The two control samples have low Pearson correlation (approximately 0.041); group sizes are n=2. Results require cautious interpretation.
 
-- GSE4298 (GPL1998): primary within-study limma analysis, interpreted cautiously because there are only two samples per group/time condition and the control replicates show poor correlation in existing QC.
-- GSE116446 (GPL571): descriptive time-matched dose comparisons only; one sample per dose/time condition.
-- GSE5258 (GPL96): descriptive matched-pair comparison only (GSM119037 vehicle control vs GSM119039 100 nM paclitaxel, 6 h; one sample per condition).
-- GSE131480: excluded because it is a cold atmospheric plasma study, not a paclitaxel study.
-- GSE131479: audit-only; not substituted for GSE116446.
+## Descriptive datasets
+- GSE116446: MCF7 subset with three time-matched 0 nM controls and six PTX samples (10 or 100 nM at 2, 6, or 24 h); one sample per dose/time. Descriptive fold changes only, no inferential P-values or FDR.
+- GSE5258: GSM119037 (6 h DMSO control) and GSM119039 (100 nM PTX, 6 h, DMSO); n=1 per group. Descriptive only.
+- GSE131480: cold atmospheric plasma study; excluded from PTX analysis.
+- GSE131479: audit-only.
 
-See docs/dataset_selection.md and docs/revised_analysis_workflow.md.
-
-## Run order
-
+## Execution order
 Run from the repository root:
+1. source("scripts/02_metadata_extraction.R")
+2. source("scripts/03_probe_annotation.R")
+3. source("scripts/04_limma_GSE4298.R")
+4. source("scripts/05_sensitivity_analysis_GSE4298.R")
 
-    source("scripts/02_metadata_extraction.R")
-    source("scripts/03_probe_annotation.R")
-    source("scripts/04_limma_GSE4298.R")
-    source("scripts/05_sensitivity_analysis.R")
-    source("scripts/06_descriptive_GSE116446_GSE5258.R")
-    source("scripts/07_generate_revised_figures.R")
+## Statistical criteria
+Nominal criterion: raw P.Value < 0.05 and |logFC| >= 1. BH-adjusted P-values are retained and a stricter BH FDR < 0.05 plus |logFC| >= 1 criterion is reported separately. Probe-level and unique gene-symbol counts are both reported. For gene-level summaries, after probe-level filtering the probe with the smallest raw P-value is retained per symbol; ties use larger |logFC|.
 
-Required R/Bioconductor packages are checked at the start of each script. GEO data are retrieved through GEOquery and cached under data/raw/GEO. The GSE5258 RMA expression matrix and platform annotations are committed under data/.
+## Methodological exclusions
+No edgeR filterByExpr, TMM normalization, voom, sequential quantile normalization plus TMM, pooled cross-platform differential-expression model, or cross-study batch correction is used.
 
-## Statistical approach
+## Outputs
+- results/differential_expression/GSE4298/: limma tables, sample QC, nominal and FDR gene lists, overlap and sensitivity summaries.
+- figures/differential_expression/GSE4298_limma_volcano_8h_48h.svg and PNG.
+- figures/differential_expression/GSE4298_threshold_sensitivity.svg and PNG.
+- docs/dataset_selection.md and docs/revised_analysis_workflow.md.
 
-The primary DEG selection criterion is nominal P < 0.05 and absolute log2 fold change >= 1. Benjamini-Hochberg adjusted P-values are also calculated and reported separately. No RNA-seq-specific TMM, edgeR filtering, or voom transformation is applied to microarray data.
-
-## Key files
-
-- docs/revised_analysis_workflow.md: methods, execution order, thresholds, and limitations.
-- results/differential_expression/sensitivity/legacy_vs_revised_historical_summary.csv: archived summary of the previously recalculated original-versus-sensitivity comparison.
-- figures/differential_expression/GSE4298_Figure8_volcano_preview.svg: provisional two-panel volcano figure based on the currently committed contrast tables.
-
-## Reproducibility status
-
-The revised scripts and workflow documentation are present. A clean R/Bioconductor execution is still required before the new outputs can be called execution-validated. See docs/repository_audit_2026-12-06.md for the outstanding QC warning and validation status.
+## Reproducibility
+Scripts and documented outputs are committed on revised-analysis-reorganization. Existing result tables were independently checked for probe counts, nominal-P and FDR selections, unique gene-symbol counts, overlap, and directional concordance. Clean-session execution in an R/Bioconductor environment remains necessary before claiming full execution validation. Retain the GEO input snapshots and package versions used for the manuscript revision.
