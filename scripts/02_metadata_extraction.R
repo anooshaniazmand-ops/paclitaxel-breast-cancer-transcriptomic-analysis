@@ -343,6 +343,26 @@ if (nrow(gse5258_meta) == 0) {
     stop("The documented GSE5258 matched pair GSM119037/GSM119039 is incomplete.")
   }
 
+  control_meta <- pair_meta %>% filter(geo_accession == "GSM119037")
+  treatment_meta <- pair_meta %>% filter(geo_accession == "GSM119039")
+  control_verified <- (
+    str_to_lower(str_trim(control_meta[["cell:ch1"]])) == "mcf7" &&
+    str_to_lower(str_trim(control_meta[["type:ch1"]])) == "control" &&
+    str_to_lower(str_trim(control_meta[["vehicle:ch1"]])) == "dmso" &&
+    str_to_lower(str_trim(control_meta[["duration:ch1"]])) == "6 h"
+  )
+  treatment_verified <- (
+    str_to_lower(str_trim(treatment_meta[["cell:ch1"]])) == "mcf7" &&
+    str_to_lower(str_trim(treatment_meta[["type:ch1"]])) == "treatment" &&
+    str_to_lower(str_trim(treatment_meta[["name:ch1"]])) == "paclitaxel" &&
+    str_to_lower(str_trim(treatment_meta[["concentration:ch1"]])) == ".0000001 m" &&
+    str_to_lower(str_trim(treatment_meta[["vehicle:ch1"]])) == "dmso" &&
+    str_to_lower(str_trim(treatment_meta[["duration:ch1"]])) == "6 h"
+  )
+  if (!control_verified || !treatment_verified) {
+    stop("GSE5258 GSM119037/GSM119039 metadata failed the predefined matched-pair verification.")
+  }
+
   gse5258_selected <- gse5258_pair
   selection_parts[["GSE5258"]] <- gse5258_meta %>%
     mutate(
