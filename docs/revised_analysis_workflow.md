@@ -16,6 +16,7 @@ The historical workflow combined studies/platforms and applied RNA-seq-specific 
 
 Run from the repository root:
 
+    source("scripts/01_prepare_GSE5258_RMA.R")
     source("scripts/02_metadata_extraction.R")
     source("scripts/03_probe_annotation.R")
     source("scripts/04_limma_GSE4298.R")
@@ -23,7 +24,7 @@ Run from the repository root:
     source("scripts/06_descriptive_GSE116446_GSE5258.R")
     source("scripts/07_generate_revised_figures.R")
 
-The same ordered workflow is configured in .github/workflows/revised-reanalysis.yml. The workflow uploads generated outputs and session information as an artifact.
+The same ordered workflow is configured in .github/workflows/revised-reanalysis.yml. Script 01 downloads the two pre-specified raw CEL files (GSM119037 and GSM119039), applies RMA jointly to this pair, and writes the matrix consumed by script 06. Because only one sample per condition is available, this remains a descriptive matched-pair analysis; the two-array RMA preprocessing is not equivalent to processing the full GSE5258 study. The workflow uploads generated outputs and session information as an artifact.
 
 ## Normalization and modeling
 
