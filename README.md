@@ -1,41 +1,34 @@
 # Paclitaxel-related breast cancer transcriptomic analysis
 
-This repository contains R workflows, GEO sample metadata, microarray platform annotations, quality-control outputs, and analysis results for a study of gene-expression responses to paclitaxel.
+This repository contains a dataset-specific reanalysis of public GEO microarray data related to paclitaxel exposure in MCF7 breast cancer cells. The revised branch preserves the historical main branch and separates inferential analysis from descriptive comparisons.
 
-The repository is being reorganized to make the revised analysis transparent and reproducible. The original `main` branch and its history are being preserved. Reorganization is taking place on the `revised-analysis-reorganization` branch.
+## Dataset roles
 
-## Repository contents
+- GSE4298 (GPL1998): primary within-study limma analysis, interpreted cautiously because there are only two samples per group/time condition and the control replicates show poor correlation in existing QC.
+- GSE116446 (GPL571): descriptive time-matched dose comparisons only; one sample per dose/time condition.
+- GSE5258 (GPL96): descriptive matched-pair comparison only (GSM119037 vehicle control vs GSM119039 100 nM paclitaxel, 6 h; one sample per condition).
+- GSE131480: excluded because it is a cold atmospheric plasma study, not a paclitaxel study.
+- GSE131479: audit-only; not substituted for GSE116446.
 
-- `data/metadata/`: GEO sample-level metadata, dataset manifests, and sample-selection records.
-- `data/annotation/`: standardized probe annotations and annotation quality-control summaries.
-- `data/processed/`: processed expression data currently retained in the repository.
-- `scripts/`: R scripts for metadata extraction and probe annotation. Additional analysis scripts will be added after their final versions and dependencies have been verified.
-- `results/`: current differential-expression and descriptive-analysis outputs.
-- `figures/`: quality-control and analysis figures.
-- `docs/`: dataset-selection notes and repository audit documentation.
+See docs/dataset_selection.md and docs/revised_analysis_workflow.md.
 
-## Dataset selection and analytical roles
+## Run order
 
-Dataset eligibility is determined from GEO sample-level metadata, experimental design, cell-line identity, treatment, dose, time point, and availability of appropriate controls. Accession-level inclusion does not by itself establish that studies can be pooled or that a contrast supports replicated statistical inference.
+Run from the repository root:
 
-See [Dataset selection and metadata](docs/dataset_selection.md) and the [initial repository audit](docs/repository_audit_2026-12-06.md). The final revised-analysis workflow and sensitivity-analysis documentation are being added only after the supplied final analysis code and sample manifest have been reconciled.
+    source("scripts/02_metadata_extraction.R")
+    source("scripts/03_probe_annotation.R")
+    source("scripts/04_limma_GSE4298.R")
+    source("scripts/05_sensitivity_analysis.R")
+    source("scripts/06_descriptive_GSE116446_GSE5258.R")
+    source("scripts/07_generate_revised_figures.R")
 
-## Reproducibility
+Required R/Bioconductor packages are checked at the start of each script. GEO data are retrieved through GEOquery. The GSE5258 RMA expression matrix and platform annotations are committed under data/.
 
-Run scripts from the repository root unless a script explicitly states otherwise. GEO metadata and platform records are retrieved using Bioconductor's GEOquery package. Raw CEL files and compressed GEO Series Matrix files are not committed by default; they must be obtained from GEO as documented by the relevant workflow.
+## Statistical approach
 
-Do not assume that generated outputs can be reproduced from the current repository until the required raw inputs, package versions, and complete execution order are documented. The workflow is undergoing a reproducibility review.
+The primary DEG selection criterion is nominal P < 0.05 and absolute log2 fold change >= 1. Benjamini-Hochberg adjusted P-values are also calculated and reported separately. No RNA-seq-specific TMM, edgeR filtering, or voom transformation is applied to microarray data.
 
-## Software
+## Reproducibility status
 
-The current scripts use R and Bioconductor packages including GEOquery and Biobase. The probe-annotation workflow retrieves platform records from GEO. Exact package versions and a complete dependency lockfile will be added after the scripts are finalized and tested.
-
-## Data provenance
-
-Public expression and sample metadata originate from the Gene Expression Omnibus (GEO). GEO accessions and sample identifiers are retained in the metadata files to support traceability. Please consult the dataset-selection documentation before interpreting any result.
-
-## Current development branch
-
-`revised-analysis-reorganization`
-
-The revised branch is under active review. Existing outputs are retained pending provenance checks; no historical results should be interpreted as final revised-analysis results unless explicitly labeled as such.
+The revised scripts and workflow documentation are present. A clean R/Bioconductor execution is still required before the new outputs can be called execution-validated. See docs/repository_audit_2026-12-06.md for the outstanding QC warning and validation status.
