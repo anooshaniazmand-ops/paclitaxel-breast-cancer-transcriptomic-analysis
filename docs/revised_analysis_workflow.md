@@ -45,7 +45,7 @@ The final network-analysis input previously designated by the project remains re
 
 ## Figure 8
 
-figures/differential_expression/GSE4298_Figure8_volcano_preview.svg is a two-panel preview generated from the currently committed GSE4298 result tables (6,034 probes at 8 h and 6,001 at 48 h). It replaces the historical 1,658-variable plot as a transparent preview, but it is not the final regenerated figure until scripts 04 and 07 have been run and their outputs checked. The R figure script writes PNG and PDF versions from the newly generated limma tables.
+figures/differential_expression/GSE4298_Figure8_volcano_preview.svg is a two-panel preview generated from the currently committed GSE4298 result tables (6,034 probes at 8 h and 6,001 at 48 h). The corresponding nominal-P and FDR counts are recorded in results/differential_expression/GSE4298/GSE4298_Figure8_volcano_preview_counts.csv. It replaces the historical 1,658-variable plot as a transparent preview, but it is not the final regenerated figure until scripts 04 and 07 have been run and their outputs checked. The R figure script writes PNG and PDF versions from the newly generated limma tables.
 
 ## Important limitations
 
