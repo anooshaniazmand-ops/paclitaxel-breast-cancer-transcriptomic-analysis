@@ -205,4 +205,5 @@ limitations <- data.frame(
               "No pooled cross-study model or study-origin batch correction")
 )
 write_csv(limitations, file.path(qc_dir, "GSE4298_analysis_limitations.csv"))
+writeLines(capture.output(sessionInfo()), file.path(out_dir, "sessionInfo.txt"))
 message("GSE4298 limma workflow completed. Inspect QC flags before interpreting DEGs.")
