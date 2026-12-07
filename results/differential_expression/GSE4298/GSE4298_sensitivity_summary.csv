@@ -1,5 +1,5 @@
 comparison,criterion,total_probes_tested,selected_probes,selected_unique_gene_symbols,upregulated_probes,downregulated_probes,upregulated_unique_genes,downregulated_unique_genes
-PTX_8h_vs_Control,raw_P_lt_0.05_abs_logFC_ge_1,6034,935,668,541,394,386,282
+PTX_8h_vs_Control,raw_P_lt_0.05_abs_logFC_ge_1,6034,1042,668,592,450,386,282
 PTX_8h_vs_Control,BH_FDR_lt_0.05_abs_logFC_ge_1,6034,3,3,1,2,1,2
-PTX_48h_vs_Control,raw_P_lt_0.05_abs_logFC_ge_1,6001,1358,949,802,556,552,397
-PTX_48h_vs_Control,BH_FDR_lt_0.05_abs_logFC_ge_1,6001,586,409,299,287,204,205
+PTX_48h_vs_Control,raw_P_lt_0.05_abs_logFC_ge_1,6001,1509,949,879,630,552,397
+PTX_48h_vs_Control,BH_FDR_lt_0.05_abs_logFC_ge_1,6001,644,409,319,325,204,205
