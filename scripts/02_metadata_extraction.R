@@ -73,15 +73,17 @@ get_geo_esets <- function(accession) {
 
   if (accession == "GSE116446") {
 
-    # Use the previously downloaded local Series Matrix file
-    local_file <- file.path(
-      metadata_dir,
-      "GSE116446_series_matrix.txt.gz"
-    )
+  # GEOquery downloads/caches the Series Matrix in the project data directory.
+  raw_geo_dir <- file.path(project_root, "data", "raw", "GEO")
+  dir.create(raw_geo_dir, recursive = TRUE, showWarnings = FALSE)
+  message("Retrieving GEO Series Matrix: ", accession)
 
-    if (!file.exists(local_file)) {
-      stop("Local GSE116446 Series Matrix file was not found.")
-    }
+  geo_object <- GEOquery::getGEO(
+    GEO = accession,
+    GSEMatrix = TRUE,
+    getGPL = FALSE,
+    destdir = raw_geo_dir
+  )
 
     message("Reading local GEO Series Matrix: GSE116446")
 
