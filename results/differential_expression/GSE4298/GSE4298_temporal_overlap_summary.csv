@@ -1,0 +1,3 @@
+criterion,genes_8h,genes_48h,shared_genes,only_8h,only_48h,jaccard,same_direction_shared,opposite_direction_shared
+raw_P_lt_0.05_abs_logFC_ge_1,668,949,506,162,443,0.45544554455445546,503,3
+BH_FDR_lt_0.05_abs_logFC_ge_1,3,409,3,,,,,

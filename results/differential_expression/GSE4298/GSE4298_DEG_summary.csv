@@ -1,4 +1,3 @@
-"comparison","total_probes","FDR_below_0.05","FDR_below_0.05_and_abs_logFC_ge_1","upregulated_FDR","downregulated_FDR"
-"PTX_8h_vs_Control",6034,3,3,1,2
-"PTX_48h_vs_Control",6001,644,644,319,325
-"PTX_48h_vs_PTX_8h",8916,0,0,0,0
+comparison,total_probes_tested,nominal_P_lt_0_05_abs_logFC_ge_1_probes,nominal_P_up_probes,nominal_P_down_probes,nominal_P_unique_gene_symbols,FDR_lt_0_05_abs_logFC_ge_1_probes,FDR_up_probes,FDR_down_probes,FDR_unique_gene_symbols
+PTX_8h_vs_Control,6034,935,541,394,668,3,1,2,3
+PTX_48h_vs_Control,6001,1358,802,556,949,586,299,287,409
