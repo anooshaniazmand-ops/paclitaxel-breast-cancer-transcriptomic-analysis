@@ -1,0 +1,82 @@
+name: Revised paclitaxel microarray reanalysis
+
+on:
+  push:
+    branches:
+      - revised-analysis-reorganization
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reanalysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.4"
+          use-public-rspm: true
+
+      - name: Install CRAN dependencies
+        run: |
+          install.packages(c(
+            "dplyr", "readr", "stringr", "tibble",
+            "ggplot2", "patchwork"
+          ))
+        shell: Rscript {0}
+
+      - name: Install Bioconductor dependencies
+        run: |
+          if (!requireNamespace("BiocManager", quietly = TRUE)) {
+            install.packages("BiocManager")
+          }
+          BiocManager::install(
+            c("GEOquery", "Biobase", "limma"),
+            ask = FALSE,
+            update = FALSE
+          )
+        shell: Rscript {0}
+
+      - name: Extract GEO metadata and verify sample selection
+        run: Rscript -e 'source("scripts/02_metadata_extraction.R")'
+
+      - name: Retrieve and standardize probe annotations
+        run: Rscript -e 'source("scripts/03_probe_annotation.R")'
+
+      - name: Run within-study GSE4298 limma analysis
+        run: Rscript -e 'source("scripts/04_limma_GSE4298.R")'
+
+      - name: Run DEG threshold sensitivity analysis
+        run: Rscript -e 'source("scripts/05_sensitivity_analysis_GSE4298.R")'
+
+      - name: Run descriptive comparisons
+        run: Rscript -e 'source("scripts/06_descriptive_GSE116446_GSE5258.R")'
+
+      - name: Generate revised Figure 8
+        run: Rscript -e 'source("scripts/07_generate_revised_figures.R")'
+
+      - name: Record R session information
+        if: always()
+        run: writeLines(capture.output(sessionInfo()), "sessionInfo.txt")
+        shell: Rscript {0}
+
+      - name: Upload reproducibility outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: revised-paclitaxel-reanalysis-\${{ github.run_number }}
+          path: |
+            data/metadata/
+            data/annotation/
+            results/
+            figures/differential_expression/
+            figures/quality_control/
+            sessionInfo.txt
+          if-no-files-found: warn
+          retention-days: 30
