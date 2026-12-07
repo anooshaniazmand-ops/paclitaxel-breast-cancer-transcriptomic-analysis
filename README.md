@@ -23,11 +23,17 @@ Run from the repository root:
     source("scripts/06_descriptive_GSE116446_GSE5258.R")
     source("scripts/07_generate_revised_figures.R")
 
-Required R/Bioconductor packages are checked at the start of each script. GEO data are retrieved through GEOquery. The GSE5258 RMA expression matrix and platform annotations are committed under data/.
+Required R/Bioconductor packages are checked at the start of each script. GEO data are retrieved through GEOquery and cached under data/raw/GEO. The GSE5258 RMA expression matrix and platform annotations are committed under data/.
 
 ## Statistical approach
 
 The primary DEG selection criterion is nominal P < 0.05 and absolute log2 fold change >= 1. Benjamini-Hochberg adjusted P-values are also calculated and reported separately. No RNA-seq-specific TMM, edgeR filtering, or voom transformation is applied to microarray data.
+
+## Key files
+
+- docs/revised_analysis_workflow.md: methods, execution order, thresholds, and limitations.
+- results/differential_expression/sensitivity/legacy_vs_revised_historical_summary.csv: archived summary of the previously recalculated original-versus-sensitivity comparison.
+- figures/differential_expression/GSE4298_Figure8_volcano_preview.svg: provisional two-panel volcano figure based on the currently committed contrast tables.
 
 ## Reproducibility status
 
